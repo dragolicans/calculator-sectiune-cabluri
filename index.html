@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator Cabluri Electrice Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '⚡';
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            font-size: 24px;
+            opacity: 0.8;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-left: 30px;
+        }
+
+        .mode-toggle {
+            margin-top: 15px;
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 3px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+        }
+
+        .form-container {
+            padding: 25px 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0 10px 0;
+            cursor: pointer;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #2196F3;
+            font-size: 16px;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s ease;
+            color: #2196F3;
+            font-size: 18px;
+        }
+
+        .expand-icon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .section-content.expanded {
+            max-height: 1000px;
+        }
+
+        .basic-section .section-content {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2196F3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .unit {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .results {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            border: 1px solid #dee2e6;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #2196F3;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .economic-analysis {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            border-radius: 10px;
+            border: 1px solid #4CAF50;
+        }
+
+        .economic-title {
+            font-weight: 600;
+            color: #155724;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .warning {
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #856404;
+            line-height: 1.4;
+        }
+
+        .error-warning {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .info-tip {
+            background: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #0d47a1;
+            font-size: 11px;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .advanced-only {
+            display: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .container {
+                margin: 5px;
+                border-radius: 15px;
+            }
+            
+            .form-container {
+                padding: 20px 15px;
+            }
+
+            .input-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-10 {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Calculator Cabluri Electrice Pro</h1>
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="setMode('simple')">Simplu</button>
+                <button class="mode-btn" onclick="setMode('advanced')">Avansat</button>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <!-- Secțiunea de bază -->
+            <div class="section basic-section">
+                <div class="section-header">
+                    <span class="section-title">📊 Parametri Principali</span>
+                </div>
+                <div class="section-content expanded">
+                    <div class="input-group">
+                        <label for="power">Puterea Instalată</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="power" placeholder="Puterea totală" min="0" step="0.1">
+                            <span class="unit">kW</span>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="voltage">Tensiunea</label>
+                            <select id="voltage">
+                                <option value="220">220V (Monofazat)</option>
+                                <option value="380">380V (Trifazat)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="length">Lungimea</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="length" placeholder="Distanța" min="0" step="1">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="installation">Tipul Instalației</label>
+                        <select id="installation">
+                            <option value="aer">Aer liber</option>
+                            <option value="tub">În tub/canal</option>
+                            <option value="pereti">În pereți</option>
+                            <option value="pamant">Îngropat în pământ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parametri electrici avansați -->
+            <div class="section advanced-only">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">⚡ Parametri Electrici</span>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="power-factor">Factorul de putere (cos φ)</label>
+                            <input type="number" id="power-factor" value="0.85" min="0.1" max="1" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="utilization-factor">Factor de utilizare</label>
+                            <input type="number" id="utilization-factor" value="0.8" min="0.1" max="1" step="0.05">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="load-type">Tipul de sarcină</label>
+                        <select id="load-type">
+                            <option value="continuous">Funcționare continuă</option>
+                            <option value="intermittent">Funcționare intermitentă</option>
+                            <option value="motor-start">Pornire motoare</option>
+                        </select>
+                    </div>
+
+                    <div class="info-tip">
+                        💡 Factorul de putere afectează curentul real absorbit. Pentru motoare, folosiți 0.8-0.85.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Condițiile de mediu -->
+            <div class="section advanced-only">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">🌡️ Condițiile de Mediu</span>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="temperature">Temperatura ambientală</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="temperature" value="30" min="-20" max="60" step="5">
+                                <span class="unit">°C</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="grouping">Cabluri în grupă</label>
+                            <input type="number" id="grouping" value="1" min="1" max="20" step="1">
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="insulation">Tipul izolației</label>
+                            <select id="insulation">
+                                <option value="pvc">PVC (70°C)</option>
+                                <option value="xlpe">XLPE (90°C)</option>
+                                <option value="epr">EPR (90°C)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="conductor">Material conductor</label>
+                            <select id="conductor">
+                                <option value="copper">Cupru</option>
+                                <option value="aluminum">Aluminiu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="info-tip">
+                        🌡️ Temperatura ridicată și gruparea cablurilor reduc capacitatea de transport.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conformitate și siguranță -->
+            <div class="section advanced-only">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">🛡️ Conformitate și Siguranță</span>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-group">
+                        <label for="standard">Standardul aplicabil</label>
+                        <select id="standard">
+                            <option value="iec">IEC 60364 (Standard internațional)</option>
+                            <option value="nec">NEC (Standard american)</option>
+                            <option value="pe107">PE 107 (Standard românesc)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="safety-factor">Factor de siguranță suplimentar</label>
+                            <input type="number" id="safety-factor" value="1.0" min="1.0" max="2.0" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="future-expansion">Rezervă pentru dezvoltare</label>
+                            <input type="number" id="future-expansion" value="1.0" min="1.0" max="2.0" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="info-tip">
+                        🛡️ Factorul de siguranță adițional poate fi necesar pentru aplicații critice.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analiza economică -->
+            <div class="section advanced-only">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">💰 Analiza Economică</span>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="energy-cost">Costul energiei</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="energy-cost" value="0.65" min="0.1" max="5" step="0.01">
+                                <span class="unit">lei/kWh</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="operating-hours">Ore funcționare/an</label>
+                            <input type="number" id="operating-hours" value="4000" min="100" max="8760" step="100">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cable-cost">Costul cablului</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="cable-cost" value="15" min="1" max="1000" step="1">
+                            <span class="unit">lei/m</span>
+                        </div>
+                    </div>
+
+                    <div class="info-tip">
+                        💰 Analiza economică compară costul inițial cu economiile din reducerea pierderilor.
+                    </div>
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateCable()">
+                ⚡ Calculează
+            </button>
+
+            <!-- Rezultate -->
+            <div class="results" id="results">
+                <div class="result-item">
+                    <span class="result-label">Amperajul real:</span>
+                    <span class="result-value" id="current">0 A</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Amperajul de calcul:</span>
+                    <span class="result-value" id="design-current">0 A</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Secțiunea recomandată:</span>
+                    <span class="result-value" id="section">0 mm²</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Capacitatea cablului:</span>
+                    <span class="result-value" id="cable-capacity">0 A</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Protecția recomandată:</span>
+                    <span class="result-value" id="protection">0 A</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Căderea de tensiune:</span>
+                    <span class="result-value" id="voltage-drop">0%</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Tipul cablului:</span>
+                    <span class="result-value" id="cable-type">-</span>
+                </div>
+
+                <!-- Analiza economică în rezultate -->
+                <div class="economic-analysis advanced-only">
+                    <div class="economic-title">💰 Analiza Economică</div>
+                    <div class="result-item">
+                        <span class="result-label">Pierderi anuale:</span>
+                        <span class="result-value" id="annual-losses">0 kWh</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Costul pierderilor/an:</span>
+                        <span class="result-value" id="loss-cost">0 lei</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Costul total cablu:</span>
+                        <span class="result-value" id="cable-total-cost">0 lei</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Importante:</strong> Calculele respectă principiile tehnice generale. 
+                Pentru instalații complexe, critice sau de mare putere, consultați un inginer electrician autorizat. 
+                Verificați întotdeauna conformitatea cu reglementările locale și standardele în vigoare.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'simple';
+
+        // Tabele cu date tehnice pentru calculul cablurilor
+        const cableSections = {
+            copper: {
+                pvc: {
+                    aer: [
+                        {section: 1.5, current: 18, resistance: 12.1},
+                        {section: 2.5, current: 25, resistance: 7.41},
+                        {section: 4, current: 32, resistance: 4.61},
+                        {section: 6, current: 41, resistance: 3.08},
+                        {section: 10, current: 56, resistance: 1.83},
+                        {section: 16, current: 76, resistance: 1.15},
+                        {section: 25, current: 101, resistance: 0.727},
+                        {section: 35, current: 125, resistance: 0.524},
+                        {section: 50, current: 151, resistance: 0.387},
+                        {section: 70, current: 192, resistance: 0.268},
+                        {section: 95, current: 232, resistance: 0.193},
+                        {section: 120, current: 269, resistance: 0.153},
+                        {section: 150, current: 309, resistance: 0.124},
+                        {section: 185, current: 353, resistance: 0.0991},
+                        {section: 240, current: 415, resistance: 0.0754}
+                    ],
+                    tub: [
+                        {section: 1.5, current: 15, resistance: 12.1},
+                        {section: 2.5, current: 21, resistance: 7.41},
+                        {section: 4, current: 27, resistance: 4.61},
+                        {section: 6, current: 34, resistance: 3.08},
+                        {section: 10, current: 46, resistance: 1.83},
+                        {section: 16, current: 61, resistance: 1.15},
+                        {section: 25, current: 80, resistance: 0.727},
+                        {section: 35, current: 99, resistance: 0.524},
+                        {section: 50, current: 119, resistance: 0.387},
+                        {section: 70, current: 151, resistance: 0.268},
+                        {section: 95, current: 182, resistance: 0.193},
+                        {section: 120, current: 210, resistance: 0.153},
+                        {section: 150, current: 240, resistance: 0.124},
+                        {section: 185, current: 273, resistance: 0.0991},
+                        {section: 240, current: 321, resistance: 0.0754}
+                    ],
+                    pereti: [
+                        {section: 1.5, current: 13, resistance: 12.1},
+                        {section: 2.5, current: 18, resistance: 7.41},
+                        {section: 4, current: 23, resistance: 4.61},
+                        {section: 6, current: 29, resistance: 3.08},
+                        {section: 10, current: 39, resistance: 1.83},
+                        {section: 16, current: 52, resistance: 1.15},
+                        {section: 25, current: 68, resistance: 0.727},
+                        {section: 35, current: 84, resistance: 0.524},
+                        {section: 50, current: 101, resistance: 0.387},
+                        {section: 70, current: 128, resistance: 0.268},
+                        {section: 95, current: 154, resistance: 0.193},
+                        {section: 120, current: 177, resistance: 0.153},
+                        {section: 150, current: 203, resistance: 0.124},
+                        {section: 185, current: 230, resistance: 0.0991},
+                        {section: 240, current: 269, resistance: 0.0754}
+                    ],
+                    pamant: [
+                        {section: 1.5, current: 19, resistance: 12.1},
+                        {section: 2.5, current: 26, resistance: 7.41},
+                        {section: 4, current: 34, resistance: 4.61},
+                        {section: 6, current: 43, resistance: 3.08},
+                        {section: 10, current: 59, resistance: 1.83},
+                        {section: 16, current: 80, resistance: 1.15},
+                        {section: 25, current: 106, resistance: 0.727},
+                        {section: 35, current: 131, resistance: 0.524},
+                        {section: 50, current: 158, resistance: 0.387},
+                        {section: 70, current: 201, resistance: 0.268},
+                        {section: 95, current: 243, resistance: 0.193},
+                        {section: 120, current: 281, resistance: 0.153},
+                        {section: 150, current: 322, resistance: 0.124},
+                        {section: 185, current: 367, resistance: 0.0991},
+                        {section: 240, current: 432, resistance: 0.0754}
+                    ]
+                },
+                xlpe: {
+                    aer: [
+                        {section: 1.5, current: 23, resistance: 12.1},
+                        {section: 2.5, current: 31, resistance: 7.41},
+                        {section: 4, current: 40, resistance: 4.61},
+                        {section: 6, current: 51, resistance: 3.08},
+                        {section: 10, current: 70, resistance: 1.83},
+                        {section: 16, current: 94, resistance: 1.15},
+                        {section: 25, current: 125, resistance: 0.727},
+                        {section: 35, current: 154, resistance: 0.524},
+                        {section: 50, current: 185, resistance: 0.387},
+                        {section: 70, current: 234, resistance: 0.268},
+                        {section: 95, current: 283, resistance: 0.193},
+                        {section: 120, current: 328, resistance: 0.153},
+                        {section: 150, current: 375, resistance: 0.124},
+                        {section: 185, current: 429, resistance: 0.0991},
+                        {section: 240, current: 505, resistance: 0.0754}
+                    ]
+                }
+            },
+            aluminum: {
+                pvc: {
+                    aer: [
+                        {section: 2.5, current: 19, resistance: 12.2},
+                        {section: 4, current: 25, resistance: 7.58},
+                        {section: 6, current: 32, resistance: 5.05},
+                        {section: 10, current: 43, resistance: 3.03},
+                        {section: 16, current: 59, resistance: 1.89},
+                        {section: 25, current: 78, resistance: 1.20},
+                        {section: 35, current: 97, resistance: 0.868},
+                        {section: 50, current: 117, resistance: 0.641},
+                        {section: 70, current: 149, resistance: 0.443},
+                        {section: 95, current: 180, resistance: 0.320},
+                        {section: 120, current: 209, resistance: 0.253},
+                        {section: 150, current: 240, resistance: 0.206},
+                        {section: 185, current: 274, resistance: 0.164},
+                        {section: 240, current: 322, resistance: 0.125}
+                    ]
+                }
+            }
+        };
+
+        // Factori de corecție pentru temperatură
+        const temperatureFactors = {
+            pvc: {
+                30: 1.00, 35: 0.94, 40: 0.87, 45: 0.79, 50: 0.71, 55: 0.61, 60: 0.50
+            },
+            xlpe: {
+                30: 1.00, 35: 0.96, 40: 0.91, 45: 0.87, 50: 0.82, 55: 0.76, 60: 0.71, 65: 0.65, 70: 0.58
+            }
+        };
+
+        // Factori de corecție pentru grupare
+        const groupingFactors = {
+            1: 1.00, 2: 0.80, 3: 0.70, 4: 0.65, 5: 0.60, 6: 0.57, 7: 0.54, 8: 0.52, 9: 0.50, 10: 0.48,
+            12: 0.45, 14: 0.43, 16: 0.41, 18: 0.39, 20: 0.38
+        };
+
+        function setMode(mode) {
+            currentMode = mode;
+            const buttons = document.querySelectorAll('.mode-btn');
+            const advancedSections = document.querySelectorAll('.advanced-only');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'simple') {
+                advancedSections.forEach(section => section.style.display = 'none');
+            } else {
+                advancedSections.forEach(section => section.style.display = 'block');
+            }
+        }
+
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.expand-icon');
+            
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.classList.remove('rotated');
+            } else {
+                content.classList.add('expanded');
+                icon.classList.add('rotated');
+            }
+        }
+
+        function getTemperatureFactor(insulation, temperature) {
+            const factors = temperatureFactors[insulation] || temperatureFactors.pvc;
+            const temps = Object.keys(factors).map(Number).sort((a, b) => a - b);
+            
+            for (let i = 0; i < temps.length; i++) {
+                if (temperature <= temps[i]) {
+                    return factors[temps[i]];
+                }
+            }
+            return factors[temps[temps.length - 1]];
+        }
+
+        function calculateCable() {
+            // Colectarea datelor de intrare
+            const power = parseFloat(document.getElementById('power').value);
+            const voltage = parseInt(document.getElementById('voltage').value);
+            const length = parseFloat(document.getElementById('length').value);
+            const installation = document.getElementById('installation').value;
+            
+            // Parametri avansați
+            const powerFactor = currentMode === 'advanced' ? parseFloat(document.getElementById('power-factor').value) : 0.85;
+            const utilizationFactor = currentMode === 'advanced' ? parseFloat(document.getElementById('utilization-factor').value) : 0.8;
+            const temperature = currentMode === 'advanced' ? parseInt(document.getElementById('temperature').value) : 30;
+            const grouping = currentMode === 'advanced' ? parseInt(document.getElementById('grouping').value) : 1;
+            const insulation = currentMode === 'advanced' ? document.getElementById('insulation').value : 'pvc';
+            const conductor = currentMode === 'advanced' ? document.getElementById('conductor').value : 'copper';
+            const safetyFactor = currentMode === 'advanced' ? parseFloat(document.getElementById('safety-factor').value) : 1.0;
+            const expansionFactor = currentMode === 'advanced' ? parseFloat(document.getElementById('future-expansion').value) : 1.0;
+
+            // Validare input
+            if (!power || power <= 0 || !length || length <= 0) {
+                alert('Introduceți valori valide pentru putere și lungime!');
+                return;
+            }
+
+            // Calculul amperajului real
+            let current;
+            if (voltage === 220) {
+                current = (power * 1000) / (voltage * powerFactor);
+            } else {
+                current = (power * 1000) / (Math.sqrt(3) * voltage * powerFactor);
+            }
+
+            // Aplicarea factorilor de corecție
+            const tempFactor = getTemperatureFactor(insulation, temperature);
+            const groupFactor = groupingFactors[Math.min(grouping, 20)] || 0.38;
+            
+            // Amperajul de calcul cu toți factorii
+            const designCurrent = current * utilizationFactor * safetyFactor * expansionFactor;
+            const correctedCurrent = designCurrent / (tempFactor * groupFactor);
+
+            // Selectarea tabelei corespunzătoare
+            const installationType = installation === 'aer' ? 'aer' : 
+                                   installation === 'pamant' ? 'pamant' : 'tub';
+            
+            const insulationType = insulation === 'xlpe' && conductor === 'copper' ? 'xlpe' : 'pvc';
+            const cableTable = cableSections[conductor][insulationType][installationType] || 
+                              cableSections.copper.pvc[installationType];
+
+            // Găsirea secțiunii potrivite
+            let recommendedSection = cableTable.find(s => s.current >= correctedCurrent);
+            if (!recommendedSection) {
+                recommendedSection = cableTable[cableTable.length - 1];
+            }
+
+            // Calculul căderii de tensiune
+            const resistance = recommendedSection.resistance / 1000; // mΩ/m to Ω/m
+            let voltageDropPercent;
+            if (voltage === 220) {
+                voltageDropPercent = (2 * resistance * designCurrent * length / voltage) * 100;
+            } else {
+                voltageDropPercent = (Math.sqrt(3) * resistance * designCurrent * length / voltage) * 100;
+            }
+
+            // Protecția recomandată
+            const maxCableCurrent = recommendedSection.current * tempFactor * groupFactor;
+            const minProtection = Math.ceil(designCurrent * 1.1 / 5) * 5;
+            const maxProtection = Math.floor(maxCableCurrent / 5) * 5;
+            const protectionCurrent = Math.min(minProtection, maxProtection);
+
+            // Tipul cablului recomandat
+            let cableType;
+            if (voltage === 220) {
+                cableType = `${conductor === 'copper' ? 'CYY' : 'ACYY'}-F 3 × ${recommendedSection.section}`;
+            } else {
+                const peSection = Math.max(recommendedSection.section / 2, 2.5);
+                cableType = `${conductor === 'copper' ? 'CYY' : 'ACYY'}-F 4 × ${recommendedSection.section} + 1 × ${peSection}`;
+            }
+
+            // Calculele economice (doar pentru modul avansat)
+            let annualLosses = 0;
+            let lossCost = 0;
+            let cableTotalCost = 0;
+            
+            if (currentMode === 'advanced') {
+                const operatingHours = parseFloat(document.getElementById('operating-hours').value) || 4000;
+                const energyCost = parseFloat(document.getElementById('energy-cost').value) || 0.65;
+                const cableCostPerMeter = parseFloat(document.getElementById('cable-cost').value) || 15;
+                
+                // Pierderi anuale în kWh
+                const powerLoss = Math.pow(designCurrent, 2) * resistance * length / 1000; // kW
+                annualLosses = powerLoss * operatingHours;
+                lossCost = annualLosses * energyCost;
+                cableTotalCost = length * cableCostPerMeter;
+            }
+
+            // Afișarea rezultatelor
+            document.getElementById('current').textContent = `${current.toFixed(1)} A`;
+            document.getElementById('design-current').textContent = `${designCurrent.toFixed(1)} A`;
+            document.getElementById('section').textContent = `${recommendedSection.section} mm²`;
+            document.getElementById('cable-capacity').textContent = `${maxCableCurrent.toFixed(0)} A`;
+            document.getElementById('protection').textContent = `${protectionCurrent} A`;
+            document.getElementById('voltage-drop').textContent = `${voltageDropPercent.toFixed(2)}%`;
+            document.getElementById('cable-type').textContent = cableType;
+
+            if (currentMode === 'advanced') {
+                document.getElementById('annual-losses').textContent = `${annualLosses.toFixed(0)} kWh`;
+                document.getElementById('loss-cost').textContent = `${lossCost.toFixed(0)} lei`;
+                document.getElementById('cable-total-cost').textContent = `${cableTotalCost.toFixed(0)} lei`;
+            }
+
+            // Verificare avertismente
+            const warnings = [];
+            const errors = [];
+
+            if (voltageDropPercent > 3) {
+                warnings.push(`Căderea de tensiune (${voltageDropPercent.toFixed(2)}%) depășește 3%. Considerați o secțiune mai mare.`);
+            }
+
+            if (protectionCurrent < designCurrent) {
+                errors.push(`Protecția calculată (${protectionCurrent}A) este insuficientă pentru consumul de calcul (${designCurrent.toFixed(1)}A)!`);
+            }
+
+            if (correctedCurrent > recommendedSection.current * 1.1) {
+                warnings.push(`Factorul de corecție pentru mediu este foarte restrictiv. Verificați condițiile de instalare.`);
+            }
+
+            if (tempFactor < 0.7) {
+                warnings.push(`Temperatura ambientală ridicată (${temperature}°C) reduce semnificativ capacitatea cablului.`);
+            }
+
+            // Afișarea containerului de rezultate
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+
+            // Afișarea avertismentelor
+            if (errors.length > 0 || warnings.length > 0) {
+                setTimeout(() => {
+                    const allMessages = [...errors.map(e => `❌ EROARE: ${e}`), ...warnings.map(w => `⚠️ AVERTISMENT: ${w}`)];
+                    alert(allMessages.join('\n\n'));
+                }, 500);
+            }
+        }
+
+        // Event listeners pentru calculul automat în modul simplu
+        document.getElementById('power').addEventListener('input', function() {
+            if (currentMode === 'simple' && this.value && document.getElementById('length').value) {
+                setTimeout(calculateCable, 1000);
+            }
+        });
+
+        document.getElementById('length').addEventListener('input', function() {
+            if (currentMode === 'simple' && this.value && document.getElementById('power').value) {
+                setTimeout(calculateCable, 1000);
+            }
+        });
+
+        // Inițializarea aplicației
+        document.addEventListener('DOMContentLoaded', function() {
+            setMode('simple');
+        });
+
+        // Validare input pentru numere pozitive
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < 0) this.value = 0;
+            });
+        });
+    </script>
+</body>
+</html>
