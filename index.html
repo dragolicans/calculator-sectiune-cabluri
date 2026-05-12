@@ -372,8 +372,8 @@
         <div class="header">
             <h1>Calculator Cabluri Electrice Pro</h1>
             <div class="mode-toggle">
-                <button class="mode-btn active" onclick="setMode('simple')">Simplu</button>
-                <button class="mode-btn" onclick="setMode('advanced')">Avansat</button>
+                <button class="mode-btn active" data-mode="simple" onclick="setMode('simple')">Simplu</button>
+                <button class="mode-btn" data-mode="advanced" onclick="setMode('advanced')">Avansat</button>
             </div>
         </div>
 
@@ -396,8 +396,8 @@
                         <div class="input-group">
                             <label for="voltage">Tensiunea</label>
                             <select id="voltage">
-                                <option value="220">220V (Monofazat)</option>
-                                <option value="380">380V (Trifazat)</option>
+                                <option value="230">230V (Monofazat)</option>
+                                <option value="400">400V (Trifazat)</option>
                             </select>
                         </div>
                         <div class="input-group">
@@ -741,6 +741,54 @@
                         {section: 150, current: 240, resistance: 0.206},
                         {section: 185, current: 274, resistance: 0.164},
                         {section: 240, current: 322, resistance: 0.125}
+                    ],
+                    tub: [
+                        {section: 2.5, current: 16, resistance: 12.2},
+                        {section: 4, current: 21, resistance: 7.58},
+                        {section: 6, current: 26, resistance: 5.05},
+                        {section: 10, current: 35, resistance: 3.03},
+                        {section: 16, current: 46, resistance: 1.89},
+                        {section: 25, current: 61, resistance: 1.20},
+                        {section: 35, current: 75, resistance: 0.868},
+                        {section: 50, current: 90, resistance: 0.641},
+                        {section: 70, current: 115, resistance: 0.443},
+                        {section: 95, current: 138, resistance: 0.320},
+                        {section: 120, current: 159, resistance: 0.253},
+                        {section: 150, current: 182, resistance: 0.206},
+                        {section: 185, current: 207, resistance: 0.164},
+                        {section: 240, current: 243, resistance: 0.125}
+                    ],
+                    pereti: [
+                        {section: 2.5, current: 14, resistance: 12.2},
+                        {section: 4, current: 18, resistance: 7.58},
+                        {section: 6, current: 22, resistance: 5.05},
+                        {section: 10, current: 30, resistance: 3.03},
+                        {section: 16, current: 40, resistance: 1.89},
+                        {section: 25, current: 52, resistance: 1.20},
+                        {section: 35, current: 64, resistance: 0.868},
+                        {section: 50, current: 77, resistance: 0.641},
+                        {section: 70, current: 98, resistance: 0.443},
+                        {section: 95, current: 117, resistance: 0.320},
+                        {section: 120, current: 135, resistance: 0.253},
+                        {section: 150, current: 154, resistance: 0.206},
+                        {section: 185, current: 175, resistance: 0.164},
+                        {section: 240, current: 205, resistance: 0.125}
+                    ],
+                    pamant: [
+                        {section: 2.5, current: 20, resistance: 12.2},
+                        {section: 4, current: 26, resistance: 7.58},
+                        {section: 6, current: 33, resistance: 5.05},
+                        {section: 10, current: 45, resistance: 3.03},
+                        {section: 16, current: 61, resistance: 1.89},
+                        {section: 25, current: 81, resistance: 1.20},
+                        {section: 35, current: 100, resistance: 0.868},
+                        {section: 50, current: 121, resistance: 0.641},
+                        {section: 70, current: 154, resistance: 0.443},
+                        {section: 95, current: 186, resistance: 0.320},
+                        {section: 120, current: 215, resistance: 0.253},
+                        {section: 150, current: 246, resistance: 0.206},
+                        {section: 185, current: 281, resistance: 0.164},
+                        {section: 240, current: 331, resistance: 0.125}
                     ]
                 }
             }
@@ -767,8 +815,13 @@
             const buttons = document.querySelectorAll('.mode-btn');
             const advancedSections = document.querySelectorAll('.advanced-only');
             
-            buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-mode') === mode) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
             
             if (mode === 'simple') {
                 advancedSections.forEach(section => section.style.display = 'none');
@@ -802,7 +855,9 @@
             return factors[temps[temps.length - 1]];
         }
 
-        function calculateCable() {
+        let calcTimeout;
+
+        function calculateCable(isAuto = false) {
             // Colectarea datelor de intrare
             const power = parseFloat(document.getElementById('power').value);
             const voltage = parseInt(document.getElementById('voltage').value);
@@ -821,13 +876,14 @@
 
             // Validare input
             if (!power || power <= 0 || !length || length <= 0) {
-                alert('Introduceți valori valide pentru putere și lungime!');
+                if (!isAuto) alert('Introduceți valori valide pentru putere și lungime!');
                 return;
             }
 
             // Calculul amperajului real
             let current;
-            if (voltage === 220) {
+            const isThreePhase = voltage > 300;
+            if (!isThreePhase) {
                 current = (power * 1000) / (voltage * powerFactor);
             } else {
                 current = (power * 1000) / (Math.sqrt(3) * voltage * powerFactor);
@@ -842,12 +898,23 @@
             const correctedCurrent = designCurrent / (tempFactor * groupFactor);
 
             // Selectarea tabelei corespunzătoare
-            const installationType = installation === 'aer' ? 'aer' : 
-                                   installation === 'pamant' ? 'pamant' : 'tub';
+            const installationType = ['aer', 'pamant', 'pereti', 'tub'].includes(installation) ? installation : 'tub';
             
-            const insulationType = insulation === 'xlpe' && conductor === 'copper' ? 'xlpe' : 'pvc';
-            const cableTable = cableSections[conductor][insulationType][installationType] || 
-                              cableSections.copper.pvc[installationType];
+            const insulationKey = (insulation === 'xlpe' || insulation === 'epr') && conductor === 'copper' ? 'xlpe' : 'pvc';
+
+            let cableTable;
+            if (cableSections[conductor] && cableSections[conductor][insulationKey]) {
+                cableTable = cableSections[conductor][insulationKey][installationType];
+            }
+
+            // Fallback safe: if specific table not found, use a conservative one
+            if (!cableTable) {
+                cableTable = cableSections.copper.pvc.pereti;
+                if (conductor === 'aluminum') {
+                    // Manual derating if aluminum table missing
+                    cableTable = cableTable.map(s => ({...s, current: s.current * 0.75, resistance: s.resistance * 1.6}));
+                }
+            }
 
             // Găsirea secțiunii potrivite
             let recommendedSection = cableTable.find(s => s.current >= correctedCurrent);
@@ -858,7 +925,7 @@
             // Calculul căderii de tensiune
             const resistance = recommendedSection.resistance / 1000; // mΩ/m to Ω/m
             let voltageDropPercent;
-            if (voltage === 220) {
+            if (!isThreePhase) {
                 voltageDropPercent = (2 * resistance * designCurrent * length / voltage) * 100;
             } else {
                 voltageDropPercent = (Math.sqrt(3) * resistance * designCurrent * length / voltage) * 100;
@@ -872,11 +939,17 @@
 
             // Tipul cablului recomandat
             let cableType;
-            if (voltage === 220) {
+            if (!isThreePhase) {
                 cableType = `${conductor === 'copper' ? 'CYY' : 'ACYY'}-F 3 × ${recommendedSection.section}`;
             } else {
-                const peSection = Math.max(recommendedSection.section / 2, 2.5);
-                cableType = `${conductor === 'copper' ? 'CYY' : 'ACYY'}-F 4 × ${recommendedSection.section} + 1 × ${peSection}`;
+                // Calcul corect secțiune PE conform standard
+                let peSection;
+                const s = recommendedSection.section;
+                if (s <= 16) peSection = s;
+                else if (s <= 35) peSection = 16;
+                else peSection = s / 2;
+
+                cableType = `${conductor === 'copper' ? 'CYY' : 'ACYY'}-F 4 × ${s} + 1 × ${peSection}`;
             }
 
             // Calculele economice (doar pentru modul avansat)
@@ -916,7 +989,11 @@
             const errors = [];
 
             if (voltageDropPercent > 3) {
-                warnings.push(`Căderea de tensiune (${voltageDropPercent.toFixed(2)}%) depășește 3%. Considerați o secțiune mai mare.`);
+                warnings.push(`Căderea de tensiune (${voltageDropPercent.toFixed(2)}%) depășește limita recomandată de 3%.`);
+            }
+
+            if (correctedCurrent > cableTable[cableTable.length - 1].current) {
+                errors.push(`Curentul necesar (${correctedCurrent.toFixed(0)}A) depășește capacitatea maximă a celui mai mare cablu disponibil (${cableTable[cableTable.length - 1].current}A).`);
             }
 
             if (protectionCurrent < designCurrent) {
@@ -932,32 +1009,53 @@
             }
 
             // Afișarea containerului de rezultate
-            document.getElementById('results').style.display = 'block';
-            document.getElementById('results').scrollIntoView({ 
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            // Clear previous dynamic warnings
+            const oldWarnings = resultsDiv.querySelectorAll('.warning:not(:first-child)');
+            oldWarnings.forEach(w => w.remove());
+
+            resultsDiv.scrollIntoView({
                 behavior: 'smooth', 
                 block: 'nearest' 
             });
 
             // Afișarea avertismentelor
             if (errors.length > 0 || warnings.length > 0) {
-                setTimeout(() => {
-                    const allMessages = [...errors.map(e => `❌ EROARE: ${e}`), ...warnings.map(w => `⚠️ AVERTISMENT: ${w}`)];
-                    alert(allMessages.join('\n\n'));
-                }, 500);
+                const allMessages = [...errors.map(e => `❌ EROARE: ${e}`), ...warnings.map(w => `⚠️ AVERTISMENT: ${w}`)];
+
+                if (!isAuto) {
+                    setTimeout(() => {
+                        alert(allMessages.join('\n\n'));
+                    }, 500);
+                }
+
+                // Show warnings in the results area too
+                const warningDiv = document.createElement('div');
+                warningDiv.className = 'warning ' + (errors.length > 0 ? 'error-warning' : '');
+                warningDiv.innerHTML = '<strong>Notificări:</strong><br>' + allMessages.join('<br>');
+                document.getElementById('results').appendChild(warningDiv);
             }
+        }
+
+        // Debounce calculation
+        function debouncedCalculate() {
+            clearTimeout(calcTimeout);
+            calcTimeout = setTimeout(() => {
+                if (document.getElementById('power').value && document.getElementById('length').value) {
+                    calculateCable(true);
+                }
+            }, 800);
         }
 
         // Event listeners pentru calculul automat în modul simplu
         document.getElementById('power').addEventListener('input', function() {
-            if (currentMode === 'simple' && this.value && document.getElementById('length').value) {
-                setTimeout(calculateCable, 1000);
-            }
+            if (currentMode === 'simple') debouncedCalculate();
         });
 
         document.getElementById('length').addEventListener('input', function() {
-            if (currentMode === 'simple' && this.value && document.getElementById('power').value) {
-                setTimeout(calculateCable, 1000);
-            }
+            if (currentMode === 'simple') debouncedCalculate();
         });
 
         // Inițializarea aplicației
